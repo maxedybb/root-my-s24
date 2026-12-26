@@ -35,7 +35,7 @@
 #define STRUCT_PAGE_SIZE         0x40ULL
 #define PIPE_INFO_BUF_OFF        0xa8
 #define PIPE_BUF_FAKE_OFF        0x28
-#define WQ_DFL_PWQ_OFF           0x110
+#define WQ_DFL_PWQ_OFF           0xb0
 #define PWQ_POOL_OFF             0x00
 #define PWQ_WQ_OFF               0x08
 #define PWQ_WORK_COLOR_OFF       0x10

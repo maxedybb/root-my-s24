@@ -133,7 +133,7 @@ jobs:
           NDK="$ANDROID_HOME/ndk/29.0.14206865"
           CC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android34-clang"
               python3 patch.py
-          "$CC" -O2 -static -pthread -D_GNU_SOURCE -DENABLE_DEV_SU=1 timer_patched.c -o dist/libtimer_s926b
+          "$CC" -O2 -static -pthread -D_GNU_SOURCE -DENABLE_DEV_SU=1 -DRMS_PHYS_SCAN=1 timer_patched.c -o dist/libtimer_s926b
 
 
       - name: 收集产物

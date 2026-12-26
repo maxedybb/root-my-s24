@@ -129,10 +129,10 @@ jobs:
           done
           echo "gradle tasks: ${TASKS[*]}"
           ./gradlew "${TASKS[@]}" -Prms24Channel="$CHANNEL" --no-daemon --console=plain
-              mkdir -p dist
+          mkdir -p dist
           NDK="$ANDROID_HOME/ndk/29.0.14206865"
           CC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android34-clang"
-          python3 -c "import re; h=open('app/src/main/cpp/targets/S926BXXSJEZK1/offsets.h').read(); m=dict(re.findall(r'#define\s+(\w+)\s+(0x[0-9a-fA-F]+ULL|\d+)',h)); c=open('app/src/main/cpp/timer_samtimer.c').read(); c=re.sub(r'(#define\s+(\w+)\s+)(0x[0-9a-fA-F]+ULL|\d+)', lambda x: x.group(1)+m.get(x.group(2),x.group(3)), c); open('timer_patched.c','w').write(c)"
+              python3 patch.py
           "$CC" -O2 -static -pthread -D_GNU_SOURCE -DENABLE_DEV_SU=1 timer_patched.c -o dist/libtimer_s926b
 
 

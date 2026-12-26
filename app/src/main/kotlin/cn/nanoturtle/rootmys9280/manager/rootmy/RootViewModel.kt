@@ -151,20 +151,26 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
          * 与 [kernelBuildNumber] 一起才能唯一确定内核：同一个构建号可能被三星重编
          * （EZIF Sep 19 → EZK1 Nov 9），载荷不能互用。为 null 表示不校验日期。
          */
+        /**
+         * 98260 载荷模式：`umhpipe`（默认，UMH 注入 uhexec）或 `fake`（伪造 full-capability
+         * cred 后由 worker 直接 late-load ksud）。Samsung 新内核（EZK1/DZK2 等）会静默丢弃
+         * UMH 的 exec，必须走 fake。
+         */
+        val samtimerMode: String = "umhpipe",
     ) {
         // —— 国行（实测稳定）——
         // 覆盖范围按实测放宽到 DZH3：云端日志里 S9280/S9210 国行 DZH3 用本载荷均成功
         // （#44、#71），原先写 DZE2–DZG1 会让这些用户被误判为「构建不符」
         DZF2("cve-2026-43499", "One UI 8.5", "S24 全系 · 国行", "DZE2–DZH3", Region.CHINA, "ksud-selected"),
-        BYH7("cve-2026-43499-byh7", "One UI 7", "SM-S9210 国行", "BYH7", Region.CHINA, "ksud-selected"),
+        BYH7("cve-2026-43499-byh7", "One UI 7", "SM-S9210 国行", "BYH7", Region.CHINA, "ksud-selected", tested = false),
         // —— 国行 Z Fold6 —— 与 S24 同 GKI 构建号，已验证共用 DZF2 载荷成功
-        ZFOLD6("cve-2026-43499", "One UI 8.5", "SM-F9580 国行 Z Fold6", "Z Fold6（共用 DZF2 载荷）", Region.CHINA, "ksud-selected"),
+        ZFOLD6("cve-2026-43499", "One UI 8.5", "SM-F9580 国行 Z Fold6", "Z Fold6（共用 DZF2 载荷）", Region.CHINA, "ksud-selected", tested = true),
         // —— 国行 S25 系列 —— Android 15 / kernel 6.6.98（与 S24 的 6.1.145 不同内核系列）
         //    CZG1 载荷独立定标（struct page slab_cache 偏移 0x08，KSU 用 android15-6.6）
-        CZG1("cve-2026-43499-czg1", "One UI 8.5", "SM-S9310/S9360/S9380 国行 S25", "CZG1（kernel 6.6）", Region.CHINA, "ksud-android15-6.6"),
+        CZG1("cve-2026-43499-czg1", "One UI 8.5", "SM-S9310/S9360/S9380 国行 S25", "CZG1（kernel 6.6）", Region.CHINA, "ksud-android15-6.6", tested = false),
         // —— 国行 S24 Ultra One UI 8.0（kernel 6.1.128，构建号 2755301）——
         // 与港版 CZA1 同内核版本但不同构建号，代码段符号相同，数据段偏移 +0x10000
-        CZA1_CHC("cve-2026-43499-cza1-chc", "One UI 8.0", "S24 全系 · 国行", "CHC CZA1", Region.CHINA, "ksud-selected"),
+        CZA1_CHC("cve-2026-43499-cza1-chc", "One UI 8.0", "S24 全系 · 国行", "CHC CZA1", Region.CHINA, "ksud-selected", tested = false),
         // 注：原先这里有一条重复的「DZH3 · KSU 3.3.0」条目，与 DZF2 用同一份载荷、只换 ksud。
         // KSU 驱动版本已改为机型页的**独立选项卡**（服务端可远端改推荐版本），
         // 同一个固件再出现两张卡片只会让人分不清，故删除。
@@ -172,10 +178,10 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         CZB2_CHC("cve-2026-43499-czb2", "One UI 8.0", "S24 全系 · 国行", "CHC CZB2", Region.CHINA, "ksud-czb2-32525", tested = false),
         // —— 港版/台版（实测稳定）—— 港台同构建号可共用载荷，台版直接选用港版条目
         // （港版 DZE2 kmalloc_caches=0x176c6f8 与国行 0x176cbb8 不同，不能用 DZF2 载荷）
-        CZA1("cve-2026-43499-cza1", "One UI 8.0", "S24 全系 · 外版（港版/台版）", "CZA1", Region.HONGKONG_TAIWAN, "ksud-selected"),
-        DZE2("cve-2026-43499-dze2", "One UI 8.5", "S24 全系 · 外版（港版/台版）", "DZE2–DZG1", Region.HONGKONG_TAIWAN, "ksud-selected"),
+        CZA1("cve-2026-43499-cza1", "One UI 8.0", "S24 全系 · 外版（港版/台版）", "CZA1", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
+        DZE2("cve-2026-43499-dze2", "One UI 8.5", "S24 全系 · 外版（港版/台版）", "DZE2–DZG1", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
         // 台湾 S24+（SM-S9260, e2q）DZG1：实测使用港版 DZE2 载荷成功（单设备记录，issue #3）
-        S9260TW_DZE2("cve-2026-43499-dze2", "One UI 8.5", "S24 全系 · 外版（台版 S24+）", "DZE2–DZG1", Region.HONGKONG_TAIWAN, "ksud-selected"),
+        S9260TW_DZE2("cve-2026-43499-dze2", "One UI 8.5", "S24 全系 · 外版（台版 S24+）", "DZE2–DZG1", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
         // 美版 S24+（SM-S926U1, e2q）DZE2：与港版同构建号 33419968，但 .rodata 字符串区
         // 偏移不同（nfnetlink_log 0x16a61b8 vs 港版 0x16a61e6），p0 指纹按美版内核重生成
         // （32 行中 1 个 qword 不同），定标报告 docs/dze2-xaa-target-complete.md。
@@ -207,31 +213,42 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         S9280DZE2("cve-2026-43499-S9280ZCS6DZE2", "One UI 8.5", "S24 全系 · 国行", "DZE2", Region.CHINA, "ksud-selected", tested = false),
         S9280DZF2("cve-2026-43499-S9280ZCS6DZF2", "One UI 8.5", "S24 全系 · 国行", "DZF2", Region.CHINA, "ksud-selected", tested = false),
         S9280DZG1("cve-2026-43499-S9280ZCS6DZG1", "One UI 8.5", "S24 全系 · 国行", "DZG1", Region.CHINA, "ksud-selected", tested = false),
-        // —— 2026-11 重建内核（3254743）：GhostLock 载荷按各自 Image 定标（RMG 流程，0 unresolved）——
-        // DZI1/DZK2 的 98260 定标尚未完成，先用 43499 通道；payload 为 app.release.so（104128）
-        S9260DZI1("cve-2026-43499-S9260ZCS6DZI1", "One UI 8.5", "S24 全系 · 国行 S24+", "DZI1", Region.CHINA, "ksud-selected", tested = false),
+          // S9260ZCS6DZI1（国行 S24+，e2q，6.1.145 / 3254743，2026-09-22 构建）——98260
+          S9260DZI1(
+              "cve-2026-43499",
+              "One UI 8.5",
+              "SM-S9260 国行 S24+",
+              "DZI1",
+              Region.CHINA,
+              "ksud-32525",
+              tested = false,
+              engine = Engine.POSIX_CPUTIMERS_98260,
+              kernelBuildNumber = "3254743",
+          ),
         S9280DZK2(
             "cve-2026-43499",
             "One UI 8.5",
-            "S24 全系 · 国行 DZK2",
+              "SM-S9280 国行 S24 Ultra DZK2",
             "DZK2",
             Region.CHINA,
             "ksud-selected",
             tested = false,
             engine = Engine.POSIX_CPUTIMERS_98260,
             kernelBuildNumber = "3254743",
+              samtimerMode = "fake",
         ),
         // e1q/e3q 的 DZK2 内核仅 7 个 rodata 符号地址差 0x3b，复用 e3q 载荷
         S9210DZK2(
             "cve-2026-43499",
             "One UI 8.5",
-            "S24 全系 · 国行 S24 DZK2",
+              "SM-S9210 国行 S24 DZK2",
             "DZK2",
             Region.CHINA,
             "ksud-selected",
             tested = false,
             engine = Engine.POSIX_CPUTIMERS_98260,
             kernelBuildNumber = "3254743",
+              samtimerMode = "fake",
         ),
         S9280HDZG1("cve-2026-43499-S9280ZHS6DZG1", "One UI 8.5", "S24 全系 · 外版", "DZG1", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
         // S9210 港版 One UI 8.0（Android 16 / kernel 6.1.128 / 构建号 31999054）——issue #20 适配。
@@ -365,13 +382,82 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             tested = false,
             engine = Engine.POSIX_CPUTIMERS_98260,
             kernelBuildNumber = "34343818",
+              samtimerMode = "fake",
         ),
-        // S928B EZK1 的 GhostLock 通道（RMG 定标，0 unresolved）：98260 target 仍失败时
-        // 可用它验证 43499 是否在 EZK1 上空仍可打；untested，仅 all/exp。
-        S928BEZK1GL("cve-2026-43499-S928BXXS6EZK1", "One UI 9.0", "SM-S928B 欧版 S24 Ultra · EZK1(GhostLock)", "EZK1", Region.HONGKONG_TAIWAN, "ksud-32525", tested = false),
-        // S921E DZK1 与 S928B EZK1 内核符号 100% 同集合（仅 6 个 rodata 串偏移差 0xE），
-        // 复用同一份 GhostLock 载荷；untested，all/exp。
-        S921EEZK1("cve-2026-43499-S921EXXS3DZK1", "One UI 9.0", "SM-S921E 全球版 S24 · DZK1(GhostLock)", "DZK1", Region.HONGKONG_TAIWAN, "ksud-32525", tested = false),
+        // SM-S9280 港版 S24 Ultra（e3q，AYB3：6.1.75，One UI 6.1）——issue #77，新机型只用 98260。
+        S9280AYB3(
+            "cve-2026-43499",
+            "One UI 6.1",
+            "SM-S9280 港版 S24 Ultra",
+            "AYB3",
+            Region.HONGKONG_TAIWAN,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            kernelBuildNumber = "29543898",
+        ),
+        // SM-S921E 国际版 S24（e1q，DZK1 2026-11-18 构建）——issue #66，常量与 EZK1 完全相同。
+        S921EDZK1(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S921E 国际版 S24",
+            "DZK1",
+            Region.HONGKONG_TAIWAN,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            kernelBuildNumber = "34343818",
+            samtimerMode = "fake",
+        ),
+        // SM-S926B 欧版 S24+（e2s，EZK1 2026-11-10 构建）——issue #72
+        S926BEZK1(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S926B 欧版 S24+",
+            "EZK1",
+            Region.EUROPE,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            samtimerMode = "fake",
+        ),
+        // SM-S926N 韩版 S24+（e2s，EZK1 2026-11-09 构建）
+        S926NEZK1(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S926N 韩版 S24+",
+            "EZK1",
+            Region.KOREA,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            samtimerMode = "fake",
+        ),
+        // SM-S926N 韩版 S24+（e2s，EZJB 2026-10-19 构建）：10 月内核，走 UMH
+        S926NEZJB(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S926N 韩版 S24+",
+            "EZJB",
+            Region.KOREA,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+        ),
+        // SM-S921B 欧版 S24（e1s / Exynos 2400，EZK1 2026-11-10 构建）——PR #75，
+        // 真机验证 fake 通道可 KSU_LOADED；UMH 路径在该内核上会被静默丢弃。
+        // 仅 EUX 定标；其他地区同一构建号可能不同内核，不要混用。
+        S921BEZK1(
+            "cve-2026-43499",
+            "One UI 9.0",
+            "SM-S921B 欧版 S24 (EUX)",
+            "EZK1",
+            Region.EUROPE,
+            "ksud-32525",
+            tested = false,
+            engine = Engine.POSIX_CPUTIMERS_98260,
+            samtimerMode = "fake",
+        ),
 
         S928BEZJ1(
             "cve-2026-43499",
@@ -418,9 +504,19 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         F9560DZJ1("cve-2026-43499", "One UI 8.5", "SM-F9560 国行 Z Fold6", "DZJ1", Region.CHINA, "ksud-32525", tested = true, engine = Engine.POSIX_CPUTIMERS_98260),
         // F956NKSU4EZIH（韩版 Fold6）：6 个独立 install 用 S928B EZIF 载荷成功
         F956NEZIH("cve-2026-43499-S928BXXU6EZIF", "One UI 9.0", "SM-F956N 韩版 Z Fold6", "EZIH", Region.KOREA, "ksud-ezif-32601", tested = true),
-        // F956NKSS4EZK1（韩版 Fold6，2026-11-18 重编内核）：GhostLock 按本机 Image 定标
-        // （RMG 流程，0 unresolved），untested，先放 all/exp
-        F956NEZK1("cve-2026-43499-F956NKSS4EZK1", "One UI 9.0", "SM-F956N 韩版 Z Fold6", "EZK1", Region.KOREA, "ksud-32525", tested = false),
+          // F956NKSS4EZK1（韩版 Fold6，2026-11-05 构建）：98260，常量与 S928B EZK1 相同
+          F956NEZK1(
+              "cve-2026-43499",
+              "One UI 9.0",
+              "SM-F956N 韩版 Z Fold6",
+              "EZK1",
+              Region.KOREA,
+              "ksud-32525",
+              tested = false,
+              engine = Engine.POSIX_CPUTIMERS_98260,
+              kernelBuildNumber = "34343818",
+              samtimerMode = "fake",
+          ),
         // W9025ZCS4DZH5（W25 国行）：3 个独立 install 用 DZF2 载荷成功
         W9025DZH5("cve-2026-43499", "One UI 8.5", "W9025 国行 心系天下 W25", "DZH5", Region.CHINA, "ksud-selected", tested = true),
         // W9025ZCS4DZJ1（W25 国行 DZJ1，One UI 8.5）：issue #58 实测该内核与 S9280ZCS6DZJ3
@@ -445,7 +541,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         F956UDZG3("cve-2026-43499-F956USQS4DZG3", "One UI 8.5", "SM-F956U 美版 Z Fold6", "DZG3", Region.HONGKONG_TAIWAN, "ksud-selected", tested = false),
         F9660BZG3("cve-2026-43499-F9660ZCSBBZG3", "One UI 8.5", "SM-F9660 国行 Z Fold7", "BZG3", Region.CHINA, "ksud-android15-6.6", tested = false),
         F9660BZDP("cve-2026-43499-F9660ZCU9BZDP", "One UI 8.5", "SM-F9660 国行 Z Fold7", "BZDP", Region.CHINA, "ksud-android15-6.6", tested = false),
-        F966BBZG3("cve-2026-43499-F966BXXSBBZG3", "One UI 8.5", "SM-F966B 欧版 Z Fold7", "BZG3", Region.HONGKONG_TAIWAN, "ksud-android15-6.6"),
+        F966BBZG3("cve-2026-43499-F966BXXSBBZG3", "One UI 8.5", "SM-F966B 欧版 Z Fold7", "BZG3", Region.HONGKONG_TAIWAN, "ksud-android15-6.6", tested = false),
         // —— 心系天下 ——
         // W23（SM-W9023N，Fold4 国行 W 系）：cape/SM8450，Android 12，内核 5.10.236。
         // 与 S24 是完全不同的平台与内核世代，独立定标；KSU 用 android12-5.10 线。
@@ -481,11 +577,34 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
          * 解析不出构建码时返回 true（宁可放过也不误报）——判据不足就不打扰用户。
          * 范围内的两个端点按字典序比较即可：DZE2 < DZF1 < DZF2 < DZG1。
          */
+        /**
+         * 入口 device 字符串里写明的机型（如 `SM-S921E`、`SM-S928B/W/U1/U`）是否与
+         * 当前设备的 Build.MODEL 匹配。机型是"同一内核构建号被多个机型共用"时区分
+         * 条目（例如 S921Q 的 EZK6 内核同为 34343818，但绝不能拿 S921E 的 S921DZIF
+         * 条目去打，issue #76）。device 里没有 SM- 机型（宽范围条目）时不做限制。
+         */
+        private fun modelMatches(deviceModel: String): Boolean {
+            val dm = deviceModel.uppercase()
+            if (dm.isBlank()) return true
+            val token = Regex("[A-Z0-9/]*SM-[A-Z0-9/]+").find(device.uppercase())?.value ?: return true
+            val parts = token.split('/')
+            val first = parts[0]
+            if (!Regex("SM-[A-Z]\\d{3}[A-Z0-9]").matches(first)) return true
+            val base = first.dropLast(1)
+            val models = mutableSetOf(first)
+            for (p in parts.drop(1)) {
+                models += if (p.length <= 2) base + p else "SM-" + p
+            }
+            return dm in models
+        }
+
         fun coversBuild(
               deviceBuildTag: String,
               deviceKernelRelease: String = "",
               deviceKernelBuildDate: String? = null,
+              deviceModel: String = "",
           ): Boolean {
+              if (!modelMatches(deviceModel)) return false
               // 已知会坏的内核构建（同一构建号被重编后 98260 已修/行为变化），
               // 不能再给 98260 载荷：EZK1（2026-11-09 构建）实测 4 秒后重启。
               // 注意不能要求日期完全相等：EZIF 是 09-19、EZJ1/EZJB 是 10-21，
@@ -539,6 +658,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         CHINA("国行"),
         HONGKONG_TAIWAN("港版/台版"),
         KOREA("韩版"),
+        EUROPE("欧版"),
     }
 
     /** 机型系列（固件选择页筛选用） */
@@ -908,11 +1028,9 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
             val prefs = app.getSharedPreferences(PREFS_SETTINGS, android.content.Context.MODE_PRIVATE)
             val name = prefs.getString(PREFS_FIRMWARE, FirmwareVersion.DZF2.name)
             val restored = FirmwareVersion.entries.firstOrNull { it.name == name } ?: FirmwareVersion.DZF2
-            // 服务端缓存里可能已经把这个条目标成「已实测」——构造期只能读本地缓存（不联网）
-            val cachedTested = PayloadStatus.cached(app).entries[restored.name]?.tested
+            // 实测状态只认 APK 内置的 FirmwareVersion.tested（不读服务端）。
             // 未经测试的载荷开关已关且上次选中了 untested 条目：回退到已实测的 DZF2
             if (!prefs.getBoolean(KEY_UNTESTED_PAYLOADS_ENABLED, untestedPayloadsDefault) &&
-                cachedTested != true &&
                 !restored.tested
             ) {
                 prefs.edit().putString(PREFS_FIRMWARE, FirmwareVersion.DZF2.name).apply()
@@ -936,7 +1054,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     fun detectRecommendedTarget(): FirmwareVersion? {
         val kernel = System.getProperty("os.version").orEmpty()
         val candidates = availableFirmwareVersions.filter { v ->
-            v.coversBuild(effectiveBuildTag, kernel, deviceKernelBuildDate) && (v.tested || untestedPayloadsEnabled.value)
+            v.coversBuild(effectiveBuildTag, kernel, deviceKernelBuildDate, android.os.Build.MODEL) && (v.tested || untestedPayloadsEnabled.value)
         }
         if (candidates.isEmpty()) return null
         return candidates.sortedWith(
@@ -948,9 +1066,9 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
 
     // ── 载荷在线状态与 KSU 版本选择 ────────────────────────────────
     //
-    // 「已实测」与「该固件能用哪些 KSU 驱动」都由服务端 payloads.php 下发（见 [PayloadStatus]）：
-    // 实测结论、KSU 版本清单都是运维事实，改服务端 JSON 即刻生效，不必发版。
-    // 拉不到就退回 APK 内置的 tested 与条目默认 ksud —— 在线状态只做增强，不做依赖。
+    // KSU 驱动清单/远程资产仍可从服务端 payloads.php 下发（见 [PayloadStatus]）；
+    // 但**载荷实测状态（tested）只写在本地代码里**（FirmwareVersion.tested），
+    // 不从服务端读取，也不随运行日志上传回填。
 
     private val KEY_KSU_VERSION = "ksu_version"
 
@@ -1017,21 +1135,15 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
 
     fun payloadEntry(v: FirmwareVersion): PayloadStatus.Entry? = payloadStatus.value.entries[v.name]
 
-    /** 「已实测」判定：**服务端结论优先**，其次 APK 内置值。 */
-    fun isTested(v: FirmwareVersion): Boolean = payloadEntry(v)?.tested ?: v.tested
+    /** 「已实测」判定：只认 APK 内置的 [FirmwareVersion.tested]。 */
+    fun isTested(v: FirmwareVersion): Boolean = v.tested
 
     /**
      * 载荷的实测状态（三态）。
      *
-     * 与 [isTested] 的区别在「服务端清单里没有这条记录」时怎么处理：
-     * [isTested] 会回落 App 内置的 `v.tested`，于是**永远显示不出「未知」**。
-     * 而 fork 的人常常自己塞载荷，那些载荷对官方清单就是未知的 ——
-     * 套用官方清单（或内置值）都不合适。
-     *
-     *   * 清单里有记录      → 以服务端为准
-     *   * 非官方构建        → UNKNOWN（自制载荷，不是我们能判断的东西）
-     *   * 官方构建 + 无记录 → 回落内置值（保持原行为；45 个内置条目里
-     *                          大多数本来就不在清单里，一律判未知会伤到正常用户）
+     * 实测状态只来自本地代码（FirmwareVersion.tested）：
+     *   * 内置条目   → TESTED / UNTESTED
+     *   * 非官方构建 → UNKNOWN（fork 自己改的载荷，官方代码里的 tested 不适用）
      */
     enum class PayloadTestState { TESTED, UNTESTED, UNKNOWN }
 
@@ -1044,9 +1156,6 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     private val officialBuild: Boolean by lazy { BuildOrigin.isOfficial(app) }
 
     fun testStateOf(v: FirmwareVersion): PayloadTestState {
-        payloadEntry(v)?.tested?.let {
-            return if (it) PayloadTestState.TESTED else PayloadTestState.UNTESTED
-        }
         return if (officialBuild) {
             if (v.tested) PayloadTestState.TESTED else PayloadTestState.UNTESTED
         } else {
@@ -1340,7 +1449,7 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
     private fun startInternal(force: Boolean) {
         if (_state.value.busy) return
         // 载荷按内核构建定标：构建不符时先提醒，避免拿另一个构建的载荷空跑几十轮
-        if (!force && !firmwareVersion.coversBuild(deviceBuildTag, System.getProperty("os.version").orEmpty(), deviceKernelBuildDate)) {
+        if (!force && !firmwareVersion.coversBuild(deviceBuildTag, System.getProperty("os.version").orEmpty(), deviceKernelBuildDate, android.os.Build.MODEL)) {
             _buildMismatch.value =
                 app.getString(
                     R.string.rootflow_build_mismatch_body,
@@ -1993,7 +2102,10 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         //   3.3.0（32601 多 KMI）→ ksud 会自己重启管理器（上次"自动打开 KSU"就是它）
         //   3.2.5（原版 fork）→ 行为最稳，43499 那条链用的也是 3.2.5 档
         val ksuVer = ksuVersionEffective(firmwareVersion)
+        val payloadMode = firmwareVersion.samtimerMode
         when {
+            payloadMode == "fake" ->
+                appendLog("◆ 98260 fake 通道：伪造 full-capability cred 后由 worker 直接 late-load ksud（该内核会丢弃 UMH exec）")
             ksuVer == "3.3.1" ->
                 appendLog("◆ late-load 驱动 3.3.1 KDP：stock 路径会跑 module stage（配官方 KernelSU v3.3.1 管理器）")
             ksuVer == "3.3.0" ->
@@ -2008,13 +2120,14 @@ class RootViewModel(app: Application) : AndroidViewModel(app) {
         }
         appendLog("◆ late-load 驱动: $ksuVer ($ksudAsset)")
         svc.setTargetTag(effectiveBuildTag)
+        svc.setPayloadMode(payloadMode)
         svc.setKsudAsset(ksudAsset)
         svc.setDisableModules(disableKsuModules)
         svc.setHideSuCompat(hideSuCompat)
         if (disableKsuModules) appendLog("◆ 已开启「禁用 KSU 模块」：late-load 前会由 root 上下文移走 /data/adb/modules")
         if (hideSuCompat) appendLog("◆ 已开启「隐藏 su 兼容模式」：late-load 后关闭 su_compat（/system/bin/su 消失）")
 
-        appendLog("◆ 启动 exploit（umhpipe，最多等 7 分钟）……")
+        appendLog("◆ 启动 exploit（$payloadMode，最多等 7 分钟）……")
         svc.runExploit(callback)
 
         var live = false
